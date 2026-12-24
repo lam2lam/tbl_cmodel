@@ -51,7 +51,7 @@ Scan through ieee mantissa = `0..2^23-1`,
 5. The result would then be normalized and rounded, if `rounding == 1`.  When the result was a tie, round towards zero.
 6. For functions with `rounding = 0`, the bits beyond 2^-23 would simply be dropped (truncation)
 
-The model for `sqr(Xl,sqr_prec)` was provided in `sqr_model.c`.
+The model for `sqr(Xl,sqr_prec)` was not provided.  Please refer to Faithful_powering_computation_using_table_look-up_and_a_fused_accumulation_tree.pdf, it's not a simple Xl*Xl >> ((23-m)*2-sqr_prec).  Nor it's (Xl >> xxx)^2.  
 
 Phase 3 of the project was to search for an exact match. First would be trying to tweak the coefficients, e.g. +-20 for C0, +-4 for C1/C2, such that it fits against the reference data from the .bin more.
 
@@ -71,10 +71,6 @@ Once we're at the > 95 % zone, please try with the rounding / truncation options
 
 ## Clarifications
 
-### Required file: sqr_model.c
-
-The hardware squarer is a bit-interleaving partial-product accumulator (not a simple `Xl*Xl >> sqr_prec`).  The model is in `sqr_model.c` / `sqr_model.h`.  This file MUST be checked in — it is a dependency of both the cmodel and the search.
-
 ### The .txt / _fixed.txt file format
 
 - Line 1: metadata, comma-separated: `m,t,p,q,sqr_prec,t_bias,clear_lsb,rounding`
@@ -93,10 +89,6 @@ Each coefficient column (C1, C2) is stored with a fixed number of fractional bit
 **Example**: q=10 → C2 max = 1023.  If the largest |C2| in the table is ≤ 511, the MSB (bit 9, value 512) is 0 → you CAN extend q.  If the largest |C2| > 511, the MSB is being used → extending q further requires a wider multiplier.
 
 This rule applies independently to C1/p and C2/q.
-
-### recp special case: sqr_prec = 17
-
-For recp, m=7 so Xl has only 16 bits.  Xl can be shifted left 1 bit before feeding the squarer, and the C2*Xl^2 term shifted right 2 bits — equivalent to `sqr_prec = 17`.  Try this when tuning recp parameters.
 
 ### Octave / minimax vs CModel
 sqr_prec is a CModel concept only — it is NOT involved in the minimax phase.  The paper's maple script does not reference sqr_prec.
